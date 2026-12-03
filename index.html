@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تصميم العتب والكانتليفر – خرسانة مسلحة</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#5b6570;--ac:#0b6bcb;--bd:#d8dde3;--ok:#16794a;--er:#b42318;--wn:#9a6700;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2328;--tx:#eceff2;--mu:#9aa5b1;--ac:#5aa9ff;--bd:#343b43;--ok:#4cc38a;--er:#ff8a80;--wn:#e3b341;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1e2328;--tx:#eceff2;--mu:#9aa5b1;--ac:#5aa9ff;--bd:#343b43;--ok:#4cc38a;--er:#ff8a80;--wn:#e3b341;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:1.25rem;margin:6px 0 2px}
+p.s{color:var(--mu);margin:0 0 12px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:1rem;margin:0 0 10px;color:var(--ac)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:.8rem;color:var(--mu)}
+input,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:1rem;direction:ltr;text-align:left}
+select{direction:rtl;text-align:right}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:1rem;font-weight:600;margin-top:10px}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac);padding:9px}
+.r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--bd)}
+.r:last-child{border:0}
+.r b{direction:ltr}
+.ok{color:var(--ok)}.er{color:var(--er)}.wn{color:var(--wn)}
+.big{font-size:1.1rem;font-weight:700;padding:10px;border-radius:8px;background:var(--bg);margin-top:8px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border-bottom:1px solid var(--bd);padding:6px;text-align:center}
+.note{font-size:.78rem;color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<h1>🏗️ تصميم العتب / الكانتليفر (ACI 318)</h1>
+<p class="s">مقطع مستطيل بتسليح مفرد · الوحدات: mm ، MPa ، kN ، kN·m</p>
+
+<div class="card">
+<h2>1) نوع العنصر والأبعاد</h2>
+<label>نوع العنصر
+<select id="type"><option value="beam">عتب / جسر (حديد سفلي)</option><option value="cant">كانتليفر / بلكونة (حديد علوي)</option></select></label>
+<div class="g" style="margin-top:10px">
+<label>العرض b (mm)<input id="b" type="number" value="300" inputmode="decimal"></label>
+<label>العمق الكلي h (mm)<input id="h" type="number" value="500" inputmode="decimal"></label>
+<label>الغطاء الخرساني (mm)<input id="c" type="number" value="40" inputmode="decimal"></label>
+<label>الطول L (mm) (للتحقق من الترخيم)<input id="L" type="number" value="5000" inputmode="decimal"></label>
+<label>f'c (MPa)<input id="fc" type="number" value="25" inputmode="decimal"></label>
+<label>fy الحديد الرئيسي (MPa)<input id="fy" type="number" value="420" inputmode="decimal"></label>
+<label>fyt حديد الأطواق (MPa)<input id="fyt" type="number" value="420" inputmode="decimal"></label>
+<label>قطر الطوق (mm)<input id="ds" type="number" value="10" inputmode="decimal"></label>
+<label>قطر الحديد الرئيسي المفترض (mm)<input id="db" type="number" value="16" inputmode="decimal"></label>
+</div>
+</div>
+
+<div class="card">
+<h2>2) القوى التصميمية (Factored)</h2>
+<div class="g">
+<label>أقصى عزم Mu (kN·m)<input id="Mu" type="number" value="150" inputmode="decimal"></label>
+<label>أقصى قص Vu (kN)<input id="Vu" type="number" value="120" inputmode="decimal"></label>
+</div>
+<p class="note" style="margin-top:10px">أو احسبهم من حمل موزع منتظم (wu بالـ kN/m) والطول L أعلاه:</p>
+<div class="g"><label>wu (kN/m)<input id="w" type="number" placeholder="مثال: 40" inputmode="decimal"></label>
+<div style="align-self:end"><button class="sec" id="fill" style="margin:0">احسب Mu و Vu</button></div></div>
+</div>
+
+<button id="go">احسب التسليح</button>
+<div id="out" style="margin-top:12px"></div>
+<p class="note">ملاحظة: الحسابات تعليمية حسب ACI 318 (φ للانحناء 0.9 وللقص 0.75). راجع الكود وتعليمات دكتورك قبل الاعتماد عليها.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), v=id=>parseFloat($(id).value);
+const f=(x,n=1)=>x.toFixed(n);
+$('fill').onclick=()=>{
+  const w=v('w'),L=v('L')/1000;
+  if(!(w>0&&L>0)){alert('أدخل wu و L');return;}
+  const cant=$('type').value==='cant';
+  $('Mu').value=f(cant?w*L*L/2:w*L*L/8,1);
+  $('Vu').value=f(cant?w*L:w*L/2,1);
+};
+$('go').onclick=()=>{
+  const b=v('b'),h=v('h'),c=v('c'),L=v('L'),fc=v('fc'),fy=v('fy'),fyt=v('fyt'),
+        ds=v('ds'),db=v('db'),Mu=v('Mu'),Vu=v('Vu'),cant=$('type').value==='cant';
+  const out=$('out');
+  if([b,h,c,fc,fy,fyt,ds,db,Mu,Vu].some(x=>!(x>=0))||!(b>0&&h>0)){out.innerHTML='<div class="card er">تأكد من إدخال كل القيم.</div>';return;}
+  let H='';
+  const d=h-c-ds-db/2;
+  // flexure
+  const Rn=Mu*1e6/(0.9*b*d*d), term=1-2*Rn/(0.85*fc);
+  H+='<div class="card"><h2>الانحناء</h2>';
+  H+=`<div class="r"><span>العمق الفعال d</span><b>${f(d,0)} mm</b></div>`;
+  H+=`<div class="r"><span>Rn</span><b>${f(Rn,2)} MPa</b></div>`;
+  let As=0,Asuse=0;
+  const b1=fc<=28?0.85:Math.max(0.65,0.85-0.05*(fc-28)/7);
+  const rmax=0.85*b1*fc/fy*0.375;
+  if(term<0){
+    H+='<div class="big er">⚠ المقطع صغير جداً — كبّر b أو h.</div></div>';
+  }else{
+    const rho=0.85*fc/fy*(1-Math.sqrt(term));
+    As=rho*b*d;
+    const Asmin=Math.max(0.25*Math.sqrt(fc)/fy,1.4/fy)*b*d;
+    Asuse=Math.max(As,Asmin);
+    H+=`<div class="r"><span>ρ المطلوب</span><b>${f(rho,4)}</b></div>`;
+    H+=`<div class="r"><span>As المطلوب</span><b>${f(As,0)} mm²</b></div>`;
+    H+=`<div class="r"><span>As,min</span><b>${f(Asmin,0)} mm²</b></div>`;
+    H+=`<div class="r"><span>As المعتمد</span><b>${f(Asuse,0)} mm²</b></div>`;
+    if(rho>rmax) H+=`<div class="big er">⚠ ρ أكبر من ρmax (${f(rmax,4)}) — المقطع يحتاج تكبير أو حديد ضغط.</div>`;
+    else H+=`<div class="r"><span>فحص ρ ≤ ρmax</span><b class="ok">✔ ${f(rmax,4)}</b></div>`;
+    H+=`<p class="note" style="margin-top:8px">موقع الحديد: ${cant?'<b>علوي (شد من الأعلى)</b>':'<b>سفلي</b>'}</p>`;
+    H+='<div class="sc"><table><tr><th>القطر</th><th>العدد</th><th>As الفعلي</th><th>المسافة الصافية</th><th>صف واحد؟</th></tr>';
+    [12,14,16,18,20,22,25,28,32].forEach(D=>{
+      const Ab=Math.PI*D*D/4, n=Math.max(2,Math.ceil(Asuse/Ab));
+      const sp=n>1?(b-2*c-2*ds-n*D)/(n-1):0, need=Math.max(25,D);
+      const ok=sp>=need;
+      H+=`<tr><td>Ø${D}</td><td><b>${n}</b></td><td>${f(n*Ab,0)}</td><td>${f(sp,0)}</td><td class="${ok?'ok':'er'}">${ok?'✔':'✘ صفين'}</td></tr>`;
+    });
+    H+='</table></div></div>';
+  }
+  // shear
+  const phi=0.75, sq=Math.sqrt(fc), Vc=0.17*sq*b*d/1000, Vsmax=0.66*sq*b*d/1000;
+  H+='<div class="card"><h2>القص (الأطواق)</h2>';
+  H+=`<div class="r"><span>φVc</span><b>${f(phi*Vc,1)} kN</b></div>`;
+  const Av=2*Math.PI*ds*ds/4;
+  const sMinAv=Av*fyt/(Math.max(0.062*sq,0.35)*b);
+  const Vs=Vu/phi-Vc;
+  if(Vs>Vsmax){
+    H+='<div class="big er">⚠ المقطع غير كافٍ للقص — كبّر b أو h.</div>';
+  }else{
+    const lim=Vs>0.33*sq*b*d/1000?Math.min(d/4,300):Math.min(d/2,600);
+    let s;
+    if(Vu<=phi*Vc/2){
+      H+='<div class="r"><span>الحالة</span><b class="ok">Vu ≤ φVc/2 : لا حاجة لأطواق حسابياً</b></div>';
+      s=Math.min(sMinAv,lim);
+    }else{
+      const sReq=Vs>0?Av*fyt*d/(Vs*1000):1e9;
+      H+=`<div class="r"><span>Vs المطلوب</span><b>${f(Math.max(Vs,0),1)} kN</b></div>`;
+      H+=`<div class="r"><span>s من الحساب</span><b>${sReq>1e8?'—':f(sReq,0)+' mm'}</b></div>`;
+      s=Math.min(sReq,sMinAv,lim);
+    }
+    const sd=Math.max(25,Math.floor(s/10)*10);
+    H+=`<div class="r"><span>s الأدنى (Av,min)</span><b>${f(sMinAv,0)} mm</b></div>`;
+    H+=`<div class="r"><span>s الأقصى حسب الكود</span><b>${f(lim,0)} mm</b></div>`;
+    H+=`<div class="big ok">طوق Ø${ds} بساقين كل ${sd} mm</div>`;
+  }
+  H+='</div>';
+  // deflection
+  if(L>0){
+    const hmin=(cant?L/8:L/16)*(0.4+fy/700);
+    H+=`<div class="card"><h2>فحص الترخيم (ACI جدول 9.3.1.1)</h2>
+    <div class="r"><span>h الأدنى (${cant?'L/8':'L/16'})</span><b>${f(hmin,0)} mm</b></div>
+    <div class="r"><span>h المستخدم</span><b class="${h>=hmin?'ok':'er'}">${h} mm ${h>=hmin?'✔':'✘ أقل من المطلوب'}</b></div></div>`;
+  }
+  out.innerHTML=H;
+  out.scrollIntoView({behavior:'smooth'});
+};
+</script>
+</body>
+</html>
